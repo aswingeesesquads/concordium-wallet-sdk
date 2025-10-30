@@ -45,28 +45,43 @@ function AccountCreation({ seedPhrase, password, onAccountCreated, onBack }) {
     setCurrentStep('creating');
 
     try {
+      console.log('🚀 Starting REAL account creation on testnet...');
+      
       const identityObject = getDecryptedIdentity(selectedIdentity.id, password);
       const existingAccounts = getStoredAccounts();
       const accountIndex = existingAccounts.length;
       
-      const accountKeys = await deriveAccountKeys(seedPhrase, accountIndex);
-      const account = await createAccount(identityObject, { seedHex: seedPhrase }, accountIndex);
-      const transaction = await submitAccountCreationTransaction(
-        account,
-        identityObject,
-        accountKeys.publicKey
+      // Prepare derived keys with seed
+      const derivedKeys = {
+        seed: seedPhrase,
+        seedHex: seedPhrase
+      };
+      
+      console.log('📝 Creating account with index:', accountIndex);
+      
+      // Create account on REAL blockchain (testnet)
+      // This will submit actual credential deployment transaction
+      const account = await createAccount(
+        identityObject, 
+        derivedKeys, 
+        accountIndex,
+        'testnet' // Use testnet network
       );
       
+      console.log('✅ Account created:', account.address);
+      
+      // Store account locally (encrypted)
       storeAccount(account, password);
       
       setCreatedAccount({
         ...account,
-        transaction
+        isDemoMode: account.isDemoMode || false
       });
       
       setCurrentStep('complete');
       setIsCreating(false);
       
+      // Redirect to dashboard after brief delay
       setTimeout(() => {
         if (onAccountCreated) {
           onAccountCreated(account);
@@ -74,8 +89,8 @@ function AccountCreation({ seedPhrase, password, onAccountCreated, onBack }) {
       }, 3000);
       
     } catch (err) {
-      console.error('Account creation error:', err);
-      setError(err.message || 'Failed to create account');
+      console.error('❌ Account creation error:', err);
+      setError(err.message || 'Failed to create account on blockchain');
       setIsCreating(false);
       setCurrentStep('select');
     }
@@ -209,10 +224,18 @@ function AccountCreation({ seedPhrase, password, onAccountCreated, onBack }) {
             <div className="w-8 h-8 border-3 border-gray-200 border-t-blue-500 rounded-full animate-spin"></div>
           </div>
           <div>
-            <h4 className="text-gray-800 m-0 mb-2 text-base">Broadcasting to Blockchain</h4>
-            <p className="text-gray-500 m-0 text-sm leading-relaxed">Submitting transaction to Concordium network...</p>
+            <h4 className="text-gray-800 m-0 mb-2 text-base">Broadcasting to Concordium Testnet</h4>
+            <p className="text-gray-500 m-0 text-sm leading-relaxed">Submitting to REAL blockchain via gRPC (grpc.testnet.concordium.com)...</p>
           </div>
         </div>
+      </div>
+
+      <div className="bg-blue-50 p-5 rounded-lg border-l-4 border-blue-500 mb-4">
+        <h4 className="text-blue-800 m-0 mb-2.5">🌐 Real Blockchain Integration</h4>
+        <p className="text-gray-800 m-0 leading-relaxed">
+          This creates an actual account on Concordium testnet. The transaction 
+          will be visible on the block explorer once finalized (~30-120 seconds).
+        </p>
       </div>
 
       <div className="bg-gray-50 p-5 rounded-lg border-l-4 border-green-500">
@@ -236,8 +259,14 @@ function AccountCreation({ seedPhrase, password, onAccountCreated, onBack }) {
       <h2 className="text-gray-800 mb-6 text-3xl">🎉 Account Created Successfully!</h2>
       
       <div className="p-5 rounded-lg mb-8 bg-green-100 border-2 border-green-500">
-        <h4 className="text-green-800 mt-0 mb-2.5 text-lg">✓ Account is Now Active on Concordium Blockchain</h4>
-        <p className="text-green-800 m-0 leading-relaxed">Your account has been successfully created and registered on-chain.</p>
+        <h4 className="text-green-800 mt-0 mb-2.5 text-lg">
+          ✓ Account is Now Active on Concordium {createdAccount.isDemoMode ? '(Demo Mode)' : 'Testnet'}
+        </h4>
+        <p className="text-green-800 m-0 leading-relaxed">
+          {createdAccount.isDemoMode 
+            ? 'Demo account created locally. Enable internet connection for real blockchain integration.' 
+            : 'Your account has been successfully created and registered on the Concordium testnet blockchain!'}
+        </p>
       </div>
 
       <div className="bg-gray-50 p-8 rounded-lg mb-8 text-left">

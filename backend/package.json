@@ -1,0 +1,36 @@
+{
+  "name": "concordium-wallet-backend",
+  "version": "1.0.0",
+  "description": "Backend proxy for Concordium wallet blockchain operations",
+  "main": "server.js",
+  "type": "module",
+  "engines": {
+    "node": ">=18 <19"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "start:blockchain": "node server-blockchain.js",
+    "dev:blockchain": "nodemon server-blockchain.js",
+    "start:old": "node server-working.js",
+    "dev:old": "nodemon server-working.js",
+    "start:simple": "node server-simple.js",
+    "dev:simple": "nodemon server-simple.js",
+    "start:legacy": "node server-legacy.js",
+    "dev:legacy": "nodemon server-legacy.js"
+  },
+  "keywords": ["concordium", "blockchain", "wallet", "proxy"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@concordium/node-sdk": "^8.0.0",
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "body-parser": "^1.20.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}
+

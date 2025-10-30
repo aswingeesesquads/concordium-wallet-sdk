@@ -160,10 +160,21 @@ function IdentityRequest({ derivedKeys, password, onIdentityCreated }) {
       </div>
 
       <div className="bg-yellow-50 border-2 border-yellow-400 p-6 rounded-lg mt-8 text-center">
-        <h4 className="text-yellow-800 mt-0 mb-3 text-lg font-bold">🧪 DEMO MODE - Click Button Below!</h4>
+        <h4 className="text-yellow-800 mt-0 mb-3 text-lg font-bold">
+          {requestData?.response?.isDemoMode ? '🧪 DEMO MODE - Click Button Below!' : '⚠️ DEMO SIMULATION'}
+        </h4>
         <p className="text-yellow-800 m-0 mb-5 leading-relaxed text-base">
-          <strong>This is a demo.</strong> In production, you would complete KYC verification with the Identity Provider. 
-          For this demo, click the button below to simulate successful verification.
+          {requestData?.response?.isDemoMode ? (
+            <>
+              <strong>Demo Mode Active:</strong> Real KYC integration requires backend setup. 
+              Click below to simulate successful verification for testing.
+            </>
+          ) : (
+            <>
+              <strong>Production Ready:</strong> In production, users would visit the verification URL and complete KYC. 
+              For this demo, click below to simulate receiving the identity object.
+            </>
+          )}
         </p>
         <button 
           className="px-8 py-4 bg-yellow-400 text-black rounded-lg text-lg font-bold cursor-pointer hover:bg-yellow-500 disabled:opacity-60 disabled:cursor-not-allowed border-none shadow-lg transition-all hover:scale-105"
@@ -174,7 +185,12 @@ function IdentityRequest({ derivedKeys, password, onIdentityCreated }) {
         </button>
         {!isProcessing && (
           <p className="text-yellow-900 mt-4 text-sm font-semibold">
-            👆 You must click this button to proceed!
+            👆 Click this button to proceed with simulated identity
+          </p>
+        )}
+        {requestData?.response?.isDemoMode && (
+          <p className="text-yellow-700 mt-3 text-xs italic">
+            ℹ️ Real blockchain integration is active, but KYC requires backend proxy
           </p>
         )}
       </div>
